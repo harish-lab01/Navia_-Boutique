@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 const STATUS_COLORS = {
   Pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
@@ -97,14 +98,14 @@ export default function AdminOrderDetail() {
                 <div className="flex-1">
                   <p className="font-medium text-sm text-[#1A1A1A]">{item.product_name}</p>
                   <p className="text-xs text-[#9A9A9A] mt-1">Size: {item.size} · Qty: {item.quantity}</p>
-                  <p className="text-sm font-semibold text-[#1A1A1A] mt-1">${(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="text-sm font-semibold text-[#1A1A1A] mt-1">{formatPrice(item.price * item.quantity)}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="border-t border-[#E8E2DA] mt-5 pt-4 flex justify-between font-semibold text-[#1A1A1A]">
             <span>Total</span>
-            <span>${parseFloat(order.total).toFixed(2)}</span>
+            <span>{formatPrice(order.total)}</span>
           </div>
         </div>
 

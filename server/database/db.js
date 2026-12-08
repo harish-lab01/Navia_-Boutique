@@ -100,6 +100,19 @@ async function initializeDatabase() {
     console.log('✓ Order items table created');
   }
 
+  // Wishlist table
+  const hasWishlist = await knex.schema.hasTable('wishlist');
+  if (!hasWishlist) {
+    await knex.schema.createTable('wishlist', (table) => {
+      table.string('id').primary();
+      table.string('user_id').notNullable().references('id').inTable('users').onDelete('CASCADE');
+      table.string('product_id').notNullable().references('id').inTable('products').onDelete('CASCADE');
+      table.timestamps(true, true);
+      table.unique(['user_id', 'product_id']); // No duplicate wishlist entries
+    });
+    console.log('✓ Wishlist table created');
+  }
+
   console.log('✓ Database initialized successfully');
 }
 

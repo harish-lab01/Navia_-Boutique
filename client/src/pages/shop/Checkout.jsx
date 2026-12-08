@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 export default function Checkout() {
   const { cart, fetchCart } = useCart();
@@ -23,9 +24,11 @@ export default function Checkout() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (cart.items.length === 0) return toast.error('Your cart is empty.');
-    if (!form.shipping_name || !form.shipping_phone || !form.shipping_address || !form.shipping_city || !form.shipping_pincode) {
-      return toast.error('All shipping fields are required.');
-    }
+    if (!form.shipping_name.trim()) return toast.error('Full name is required.');
+    if (!form.shipping_phone.trim()) return toast.error('Phone number is required.');
+    if (!form.shipping_address.trim()) return toast.error('Address is required.');
+    if (!form.shipping_city.trim()) return toast.error('City is required.');
+    if (!form.shipping_pincode.trim()) return toast.error('Pincode is required.');
 
     setLoading(true);
     try {
@@ -139,7 +142,7 @@ export default function Checkout() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#1A1A1A] leading-snug line-clamp-2">{item.name}</p>
                       <p className="text-xs text-[#9A9A9A] mt-1">Size: {item.size} · Qty: {item.quantity}</p>
-                      <p className="text-sm font-semibold text-[#1A1A1A] mt-1">${item.subtotal.toFixed(2)}</p>
+                      <p className="text-sm font-semibold text-[#1A1A1A] mt-1">{formatPrice(item.subtotal)}</p>
                     </div>
                   </div>
                 ))}
@@ -148,7 +151,7 @@ export default function Checkout() {
               <div className="border-t border-[#E8E2DA] pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-[#9A9A9A]">Subtotal</span>
-                  <span>${cart.total.toFixed(2)}</span>
+                  <span>{formatPrice(cart.total)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-[#9A9A9A]">Shipping</span>
@@ -156,7 +159,7 @@ export default function Checkout() {
                 </div>
                 <div className="flex justify-between font-semibold text-[#1A1A1A] pt-2 border-t border-[#E8E2DA]">
                   <span>Total</span>
-                  <span>${cart.total.toFixed(2)}</span>
+                  <span>{formatPrice(cart.total)}</span>
                 </div>
               </div>
             </div>

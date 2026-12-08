@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Upload } from 'lucide-react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 const CATEGORIES = ['Women', 'Men', 'Accessories'];
 const SIZE_OPTIONS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'];
@@ -51,7 +52,7 @@ export default function AdminProductForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) return toast.error('Product name is required.');
-    if (!form.price || parseFloat(form.price) < 0) return toast.error('Valid price is required.');
+    if (form.price === '' || parseFloat(form.price) < 0) return toast.error('Valid price is required (0 or more).');
     if (!form.category) return toast.error('Category is required.');
     if (form.sizes.length === 0) return toast.error('Select at least one size.');
     if (form.stock === '' || parseInt(form.stock) < 0) return toast.error('Valid stock quantity is required.');
@@ -131,7 +132,7 @@ export default function AdminProductForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium tracking-wide uppercase text-[#9A9A9A] mb-2">Price ($) *</label>
+                <label className="block text-xs font-medium tracking-wide uppercase text-[#9A9A9A] mb-2">Price (₹) *</label>
                 <input name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange}
                   className="w-full border border-[#E8E2DA] px-4 py-3 text-sm text-[#1A1A1A] transition-all"
                   placeholder="0.00" />

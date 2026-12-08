@@ -8,9 +8,10 @@ client/dist/
 client/dist-ssr/
 
 # Environment variables
-.env
 .env.local
 .env.*.local
+# server/.env is intentionally committed — it contains only demo values
+# and the README instructs evaluators that the file is already present.
 
 # Database
 *.db

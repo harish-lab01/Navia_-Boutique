@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ChevronRight } from 'lucide-react';
 import api from '../../api/axios';
+import { formatPrice } from '../../utils/format';
 
 const STATUS_COLORS = {
   Pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
@@ -77,7 +78,7 @@ export default function Orders() {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-semibold text-[#1A1A1A]">${parseFloat(order.total).toFixed(2)}</p>
+                      <p className="font-semibold text-[#1A1A1A]">{formatPrice(order.total)}</p>
                       <span className={`inline-block mt-1 text-xs font-medium px-2.5 py-1 border rounded-sm ${STATUS_COLORS[order.status]}`}>
                         {order.status}
                       </span>

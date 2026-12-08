@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 const { knex } = require('../database/db');
 const { authenticate } = require('../middleware/auth');
@@ -171,12 +172,13 @@ router.post('/forgot-password', async (req, res) => {
       return res.json({ success: true, message: 'If this email is registered, a reset link has been sent.' });
     }
 
-    // Generate reset token (in real app this would send an email)
-    const resetToken = uuidv4().replace(/-/g, '');
+    // Generate reset token; only its SHA-256 hash is stored in the DB
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
     const expiry = Date.now() + 3600000; // 1 hour
 
     await knex('users').where({ id: user.id }).update({
-      reset_token: resetToken,
+      reset_token: tokenHash,
       reset_token_expiry: expiry,
       updated_at: new Date().toISOString()
     });
@@ -206,8 +208,11 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
     }
 
+    // Token lookup: hash the incoming token before comparing
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
     const user = await knex('users')
-      .where({ reset_token: token })
+      .where({ reset_token: tokenHash })
       .where('reset_token_expiry', '>', Date.now())
       .first();
 

@@ -24,6 +24,14 @@ export function CartProvider({ children }) {
 
   useEffect(() => { fetchCart(); }, [fetchCart]);
 
+  // Multi-tab consistency (A10): re-sync cart from server when the tab
+  // regains focus, so changes made in another tab appear on switch-back.
+  useEffect(() => {
+    const onFocus = () => { if (user) fetchCart(); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [user, fetchCart]);
+
   const addToCart = async (product_id, size, quantity = 1) => {
     const { data } = await api.post('/cart', { product_id, size, quantity });
     await fetchCart();

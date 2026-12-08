@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Plus, Pencil, Trash2, Search } from 'lucide-react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -10,6 +11,7 @@ export default function AdminProducts() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const navigate = useNavigate();
+  const location = useLocation();
 
   const fetchProducts = () => {
     setLoading(true);
@@ -129,7 +131,7 @@ export default function AdminProducts() {
                       <span className="text-xs font-medium bg-[#F5F0EB] text-[#3D3D3D] px-2 py-1">{product.category}</span>
                     </td>
                     <td className="px-5 py-4 text-sm font-medium text-[#1A1A1A]">
-                      ${parseFloat(product.price).toFixed(2)}
+                      {formatPrice(product.price)}
                     </td>
                     <td className="px-5 py-4">
                       <span className={`text-sm font-semibold ${product.stock === 0 ? 'text-[#E05252]' : product.stock <= 5 ? 'text-[#C9A96E]' : 'text-[#4CAF7D]'}`}>

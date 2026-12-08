@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Users, Package, ShoppingBag, DollarSign, AlertTriangle, ChevronRight } from 'lucide-react';
 import api from '../../api/axios';
+import { formatPrice } from '../../utils/format';
 
 const STATUS_COLORS = {
   Pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
@@ -12,6 +13,7 @@ const STATUS_COLORS = {
 };
 
 export default function AdminDashboard() {
+  const location = useLocation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +29,7 @@ export default function AdminDashboard() {
     { label: 'Total Users', value: stats.total_users ?? '—', icon: Users, link: '/admin/users' },
     { label: 'Products', value: stats.total_products ?? '—', icon: Package, link: '/admin/products' },
     { label: 'Total Orders', value: stats.total_orders ?? '—', icon: ShoppingBag, link: '/admin/orders' },
-    { label: 'Revenue', value: stats.revenue ? `$${parseFloat(stats.revenue).toFixed(2)}` : '—', icon: DollarSign, link: null },
+    { label: 'Revenue', value: stats.revenue ? formatPrice(stats.revenue) : '—', icon: DollarSign, link: null },
   ];
 
   return (
@@ -169,7 +171,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="font-semibold text-sm text-[#1A1A1A]">
-                        ${parseFloat(order.total).toFixed(2)}
+                        {formatPrice(order.total)}
                       </span>
                       <span className={`text-xs font-medium px-2 py-1 border rounded-sm ${STATUS_COLORS[order.status]}`}>
                         {order.status}

@@ -1,11 +1,22 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
+import { useEffect, useState } from 'react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import Preloader from './components/Preloader';
 import { ProtectedRoute, AdminRoute, GuestRoute } from './components/ProtectedRoute';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
 
 // Pages
 import Home from './pages/Home';
@@ -22,6 +33,7 @@ import Orders from './pages/shop/Orders';
 import OrderDetail from './pages/shop/OrderDetail';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
+import Wishlist from './pages/shop/Wishlist';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProducts from './pages/admin/AdminProducts';
 import AdminProductForm from './pages/admin/AdminProductForm';
@@ -40,10 +52,21 @@ function AppLayout({ children, hideFooter = false }) {
 }
 
 export default function App() {
+  const [showPreloader, setShowPreloader] = useState(
+    () => !sessionStorage.getItem('navia_visited')
+  );
+
+  const handlePreloaderDone = () => {
+    sessionStorage.setItem('navia_visited', '1');
+    setShowPreloader(false);
+  };
+
   return (
     <BrowserRouter>
+      {showPreloader && <Preloader onComplete={handlePreloaderDone} />}
       <AuthProvider>
         <CartProvider>
+          <WishlistProvider>
           <Toaster
             position="top-right"
             toastOptions={{
@@ -59,6 +82,7 @@ export default function App() {
             }}
           />
 
+          <ScrollToTop />
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<AppLayout><Home /></AppLayout>} />
@@ -79,6 +103,7 @@ export default function App() {
             <Route path="/orders/:id" element={<ProtectedRoute><AppLayout><OrderDetail /></AppLayout></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><AppLayout><Dashboard /></AppLayout></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><AppLayout><Profile /></AppLayout></ProtectedRoute>} />
+            <Route path="/wishlist" element={<ProtectedRoute><AppLayout><Wishlist /></AppLayout></ProtectedRoute>} />
 
             {/* Admin routes */}
             <Route path="/admin" element={<AdminRoute><AppLayout hideFooter><AdminDashboard /></AppLayout></AdminRoute>} />
@@ -103,6 +128,7 @@ export default function App() {
               </AppLayout>
             } />
           </Routes>
+        </WishlistProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

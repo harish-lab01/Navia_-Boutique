@@ -13,6 +13,7 @@ export default function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim()) return toast.error('Email is required.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return toast.error('Invalid email format.');
     setLoading(true);
     try {
       const { data } = await api.post('/auth/forgot-password', { email });

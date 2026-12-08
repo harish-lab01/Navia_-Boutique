@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Search, X, ArrowLeft } from 'lucide-react';
 import api from '../../api/axios';
 import ProductCard from '../../components/ProductCard';
+import product1 from '../../assets/images/product-1.jpg';
 
 const CATEGORIES = ['All', 'Women', 'Men', 'Accessories'];
 
@@ -11,9 +12,14 @@ export default function Shop() {
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [category, setCategory] = useState(searchParams.get('category') || 'All');
   const [page, setPage] = useState(1);
+  const navigate = useNavigate();
+
+  // Derive search and category directly from URL params so the shop page
+  // always reflects the URL — clicking category links from Home/Footer works,
+  // and the browser Back button restores the correct filter state.
+  const search = searchParams.get('search') || '';
+  const category = searchParams.get('category') || 'All';
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -36,35 +42,80 @@ export default function Shop() {
   const handleSearch = (e) => {
     e.preventDefault();
     setPage(1);
-    fetchProducts();
+    const q = e.target.querySelector('input').value.trim();
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (q) next.set('search', q); else next.delete('search');
+      next.delete('category');
+      return next;
+    });
+  };
+
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    setPage(1);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (val) next.set('search', val); else next.delete('search');
+      return next;
+    });
   };
 
   const handleCategoryChange = (cat) => {
-    setCategory(cat);
     setPage(1);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (cat && cat !== 'All') next.set('category', cat); else next.delete('category');
+      return next;
+    });
   };
 
-  const clearSearch = () => { setSearch(''); setPage(1); };
+  const clearSearch = () => {
+    setPage(1);
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.delete('search');
+      return next;
+    });
+  };
+
+  const clearAll = () => {
+    setPage(1);
+    setSearchParams({});
+  };
 
   return (
     <div className="pt-16 min-h-screen page-enter">
-      {/* Page header */}
-      <div className="bg-[#F5F0EB] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs tracking-[0.3em] uppercase text-[#C9A96E] mb-2 font-medium">Collection</p>
-          <h1 className="font-serif text-4xl text-[#1A1A1A]">All Products</h1>
+      {/* Hero banner */}
+      <div className="relative h-64 sm:h-80 overflow-hidden">
+        <img
+          src={product1}
+          alt="Shop collection"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+          <p className="text-xs tracking-[0.3em] uppercase text-[#C9A96E] mb-3 font-medium drop-shadow">Collection</p>
+          <h1 className="font-serif text-4xl sm:text-5xl text-white drop-shadow-lg mb-6">All Products</h1>
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 px-6 py-2.5 bg-white/10 border border-white/60 text-white text-sm font-medium tracking-wide hover:bg-white hover:text-[#1A1A1A] transition-all drop-shadow"
+          >
+            <ArrowLeft size={15} />
+            Back to Home
+          </button>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {/* Search + filter bar */}
+        {/* Search bar */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <form onSubmit={handleSearch} className="flex-1 relative">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={handleSearchChange}
               placeholder="Search products..."
               className="w-full border border-[#E8E2DA] pl-10 pr-10 py-3 text-sm text-[#1A1A1A] placeholder-[#C9C3BB] transition-all"
             />
@@ -115,7 +166,7 @@ export default function Shop() {
           <div className="text-center py-24">
             <p className="font-serif text-2xl text-[#1A1A1A] mb-3">No products found</p>
             <p className="text-[#9A9A9A] text-sm mb-6">Try adjusting your search or filter</p>
-            <button onClick={() => { setSearch(''); setCategory('All'); }} className="text-sm font-medium text-[#C9A96E] hover:underline">
+            <button onClick={clearAll} className="text-sm font-medium text-[#C9A96E] hover:underline">
               Clear filters
             </button>
           </div>

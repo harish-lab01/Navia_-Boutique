@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
 import api from '../../api/axios';
+import { formatPrice } from '../../utils/format';
 
 export default function OrderConfirmation() {
   const { id } = useParams();
@@ -34,13 +35,13 @@ export default function OrderConfirmation() {
               {order.items?.map(item => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span className="text-[#3D3D3D]">{item.product_name} × {item.quantity} ({item.size})</span>
-                  <span className="font-medium text-[#1A1A1A]">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="font-medium text-[#1A1A1A]">{formatPrice(item.price * item.quantity)}</span>
                 </div>
               ))}
             </div>
             <div className="border-t border-[#E8E2DA] pt-3 flex justify-between font-semibold text-[#1A1A1A]">
               <span>Total</span>
-              <span>${parseFloat(order.total).toFixed(2)}</span>
+              <span>{formatPrice(order.total)}</span>
             </div>
             <div className="mt-4 pt-4 border-t border-[#E8E2DA]">
               <p className="text-xs text-[#9A9A9A]">Shipping to: {order.shipping_address}, {order.shipping_city} - {order.shipping_pincode}</p>

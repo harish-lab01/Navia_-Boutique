@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart, loading } = useCart();
@@ -90,7 +91,8 @@ export default function Cart() {
                       <div className="inline-flex items-center border border-[#E8E2DA]">
                         <button
                           onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
-                          className="p-2 text-[#9A9A9A] hover:bg-[#F5F0EB] hover:text-[#1A1A1A] transition-colors"
+                          disabled={item.quantity <= 1}
+                          className="p-2 text-[#9A9A9A] hover:bg-[#F5F0EB] hover:text-[#1A1A1A] transition-colors disabled:opacity-30"
                         >
                           <Minus size={13} />
                         </button>
@@ -107,7 +109,7 @@ export default function Cart() {
                       </div>
 
                       <div className="flex items-center gap-4">
-                        <span className="font-semibold text-[#1A1A1A]">${item.subtotal.toFixed(2)}</span>
+                        <span className="font-semibold text-[#1A1A1A]">{formatPrice(item.subtotal)}</span>
                         <button
                           onClick={() => handleRemove(item.id, item.name)}
                           className="text-[#9A9A9A] hover:text-[#E05252] transition-colors"
@@ -136,7 +138,7 @@ export default function Cart() {
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-sm">
                     <span className="text-[#9A9A9A]">Subtotal ({cart.count} {cart.count === 1 ? 'item' : 'items'})</span>
-                    <span className="font-medium text-[#1A1A1A]">${cart.total.toFixed(2)}</span>
+                    <span className="font-medium text-[#1A1A1A]">{formatPrice(cart.total)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-[#9A9A9A]">Shipping</span>
@@ -146,7 +148,7 @@ export default function Cart() {
                 <div className="border-t border-[#E8E2DA] pt-4 mb-6">
                   <div className="flex justify-between">
                     <span className="font-medium text-[#1A1A1A]">Total</span>
-                    <span className="font-semibold text-xl text-[#1A1A1A]">${cart.total.toFixed(2)}</span>
+                    <span className="font-semibold text-xl text-[#1A1A1A]">{formatPrice(cart.total)}</span>
                   </div>
                 </div>
                 <button

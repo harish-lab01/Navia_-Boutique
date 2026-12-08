@@ -1,12 +1,14 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
+import { ShoppingBag, User, Menu, X, LogOut, LayoutDashboard, ClipboardList, Heart } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 
 export default function Navbar() {
   const { user, logout, isAdmin } = useAuth();
   const { cart } = useCart();
+  const { wishlist } = useWishlist();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -21,7 +23,7 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-[#E8E2DA]">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-[#E8E2DA] shadow-[0_2px_16px_rgba(0,0,0,0.08)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -43,24 +45,59 @@ export default function Navbar() {
             >
               Home
             </Link>
-            <Link
-              to="/shop"
-              className={`text-sm font-medium transition-colors ${isActive('/shop') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
-            >
-              Shop
-            </Link>
-            {isAdmin && (
+            {!isAdmin && (
               <Link
-                to="/admin"
-                className={`text-sm font-medium transition-colors ${location.pathname.startsWith('/admin') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
+                to="/shop"
+                className={`text-sm font-medium transition-colors ${isActive('/shop') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
               >
-                Admin
+                Shop
               </Link>
+            )}
+            {user && !isAdmin && (
+              <>
+                <Link
+                  to="/dashboard"
+                  className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${isActive('/dashboard') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
+                >
+                  <LayoutDashboard size={15} />
+                  Dashboard
+                </Link>
+                <Link
+                  to="/orders"
+                  className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${isActive('/orders') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
+                >
+                  <ClipboardList size={15} />
+                  My Orders
+                </Link>
+              </>
+            )}
+            {isAdmin && (
+              <>
+                <Link
+                  to="/admin"
+                  className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${location.pathname.startsWith('/admin') ? 'text-[#C9A96E]' : 'text-[#3D3D3D] hover:text-[#1A1A1A]'}`}
+                >
+                  <LayoutDashboard size={15} />
+                  Dashboard
+                </Link>
+              </>
             )}
           </div>
 
           {/* Right side icons */}
           <div className="flex items-center gap-4">
+            {/* Wishlist */}
+            {user && !isAdmin && (
+              <Link to="/wishlist" className="relative p-2 text-[#3D3D3D] hover:text-[#1A1A1A] transition-colors">
+                <Heart size={22} />
+                {wishlist.count > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-[#C9A96E] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
+                    {wishlist.count > 9 ? '9+' : wishlist.count}
+                  </span>
+                )}
+              </Link>
+            )}
+
             {/* Cart */}
             {user && !isAdmin && (
               <Link to="/cart" className="relative p-2 text-[#3D3D3D] hover:text-[#1A1A1A] transition-colors">
@@ -118,6 +155,16 @@ export default function Navbar() {
                           <ShoppingBag size={15} /> My Orders
                         </Link>
                         <Link
+                          to="/wishlist"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#3D3D3D] hover:bg-[#F5F0EB] transition-colors"
+                        >
+                          <Heart size={15} /> Wishlist
+                          {wishlist.count > 0 && (
+                            <span className="ml-auto text-xs text-[#C9A96E] font-medium">{wishlist.count}</span>
+                          )}
+                        </Link>
+                        <Link
                           to="/profile"
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-2 px-4 py-2.5 text-sm text-[#3D3D3D] hover:bg-[#F5F0EB] transition-colors"
@@ -164,11 +211,26 @@ export default function Navbar() {
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-[#E8E2DA] px-4 py-4 space-y-3">
           <Link to="/" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Home</Link>
-          <Link to="/shop" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Shop</Link>
+          {!isAdmin && (
+            <Link to="/shop" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Shop</Link>
+          )}
           {user ? (
             <>
-              <Link to="/dashboard" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Dashboard</Link>
-              <Link to="/orders" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>My Orders</Link>
+              {isAdmin ? (
+                <Link to="/admin" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Admin Dashboard</Link>
+              ) : (
+                <>
+                  <Link to="/dashboard" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Dashboard</Link>
+                  <Link to="/orders" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>My Orders</Link>
+                  <Link to="/wishlist" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>
+                    Wishlist {wishlist.count > 0 && <span className="text-[#C9A96E]">({wishlist.count})</span>}
+                  </Link>
+                  <Link to="/cart" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>
+                    Cart {cart.count > 0 && <span className="text-[#C9A96E]">({cart.count})</span>}
+                  </Link>
+                  <Link to="/profile" className="block text-sm font-medium text-[#3D3D3D] py-2" onClick={() => setMenuOpen(false)}>Profile</Link>
+                </>
+              )}
               <button onClick={handleLogout} className="block text-sm font-medium text-[#E05252] py-2">Logout</button>
             </>
           ) : (

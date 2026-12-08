@@ -169,6 +169,139 @@ async function seed() {
       stock: 3,
       description: 'Sharp structured blazer in Italian wool blend. Notch lapel, two-button closure, fully lined.',
       is_active: 1
+    },
+    // --- New products ---
+    {
+      id: uuidv4(),
+      name: 'Floral Midi Dress',
+      image: '/images/product-13.jpg',
+      price: 175.00,
+      category: 'Women',
+      sizes: JSON.stringify(['XS', 'S', 'M', 'L']),
+      stock: 14,
+      description: 'Lightweight floral print midi dress with a flattering A-line silhouette. Concealed back zip, lined.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'High-Rise Denim Jeans',
+      image: '/images/product-14.jpg',
+      price: 135.00,
+      category: 'Women',
+      sizes: JSON.stringify(['XS', 'S', 'M', 'L', 'XL']),
+      stock: 20,
+      description: 'Classic high-rise straight-leg denim jeans in a medium wash. Five-pocket styling, stretch cotton blend.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Quilted Puffer Jacket',
+      image: '/images/product-15.jpg',
+      price: 290.00,
+      category: 'Men',
+      sizes: JSON.stringify(['S', 'M', 'L', 'XL', 'XXL']),
+      stock: 10,
+      description: 'Lightweight quilted puffer jacket with a water-resistant shell. Packable design with zip pockets.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Leather Crossbody Bag',
+      image: '/images/product-16.jpg',
+      price: 215.00,
+      category: 'Accessories',
+      sizes: JSON.stringify(['One Size']),
+      stock: 7,
+      description: 'Compact pebbled leather crossbody with an adjustable strap. Zip closure, card slots inside.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Oversized Trench Coat',
+      image: '/images/product-17.jpg',
+      price: 340.00,
+      category: 'Women',
+      sizes: JSON.stringify(['XS', 'S', 'M', 'L', 'XL']),
+      stock: 6,
+      description: 'Timeless oversized trench coat in a cotton-gabardine blend. Storm flap, D-ring belt, fully lined.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Cotton Crew Neck Tee',
+      image: '/images/product-18.jpg',
+      price: 55.00,
+      category: 'Men',
+      sizes: JSON.stringify(['S', 'M', 'L', 'XL', 'XXL']),
+      stock: 40,
+      description: 'Relaxed fit 100% organic cotton crew neck tee. Short sleeves, pre-washed for softness.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Classic White T-Shirt',
+      image: '/images/product-19.jpg',
+      price: 45.00,
+      category: 'Men',
+      sizes: JSON.stringify(['S', 'M', 'L', 'XL', 'XXL']),
+      stock: 50,
+      description: 'Essential slim-fit white T-shirt in premium Supima cotton. Crew neck, reinforced shoulder seams.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Suede Chelsea Boots',
+      image: '/images/product-20.jpg',
+      price: 265.00,
+      category: 'Accessories',
+      sizes: JSON.stringify(['36', '37', '38', '39', '40', '41']),
+      stock: 9,
+      description: 'Supple suede Chelsea boots with elastic side panels and a low stacked heel. Leather-lined interior.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Aviator Sunglasses',
+      image: '/images/product-21.jpg',
+      price: 98.00,
+      category: 'Accessories',
+      sizes: JSON.stringify(['One Size']),
+      stock: 28,
+      description: 'Classic gold-frame aviator sunglasses with UV400 polarised lenses. Lightweight metal frame.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Pearl Drop Necklace',
+      image: '/images/product-22.jpg',
+      price: 78.00,
+      category: 'Accessories',
+      sizes: JSON.stringify(['One Size']),
+      stock: 35,
+      description: 'Delicate freshwater pearl drop necklace on a gold-plated chain. 45cm length with lobster clasp.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Linen Shirt Dress',
+      image: '/images/product-23.jpg',
+      price: 158.00,
+      category: 'Women',
+      sizes: JSON.stringify(['XS', 'S', 'M', 'L', 'XL']),
+      stock: 12,
+      description: 'Relaxed shirt dress in breathable linen. Belted waist, chest pockets, button-down front.',
+      is_active: 1
+    },
+    {
+      id: uuidv4(),
+      name: 'Classic Polo Shirt',
+      image: '/images/product-24.jpg',
+      price: 85.00,
+      category: 'Men',
+      sizes: JSON.stringify(['S', 'M', 'L', 'XL', 'XXL']),
+      stock: 32,
+      description: 'Timeless piqué cotton polo shirt with a two-button placket and ribbed collar and cuffs.',
+      is_active: 1
     }
   ];
 
@@ -181,7 +314,7 @@ async function seed() {
   }
 
   console.log('✓ Seeded 2 users (1 admin, 1 customer)');
-  console.log('✓ Seeded 12 products');
+  console.log('✓ Seeded 24 products');
   console.log('');
   console.log('Admin credentials:');
   console.log('  Email:    admin@navia.com');

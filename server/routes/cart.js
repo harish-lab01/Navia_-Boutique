@@ -54,7 +54,8 @@ router.post('/', authenticate, async (req, res) => {
     // Check product exists and is available
     const product = await knex('products').where({ id: product_id, is_active: 1 }).first();
     if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
-    if (product.stock === 0) return res.status(400).json({ success: false, message: 'Product is out of stock.' });
+    const stock = Number(product.stock);
+    if (stock <= 0) return res.status(400).json({ success: false, message: 'Product is out of stock.' });
 
     // Check if same product+size already in cart
     const existing = await knex('cart')
@@ -64,10 +65,10 @@ router.post('/', authenticate, async (req, res) => {
     if (existing) {
       // Update quantity instead of creating duplicate
       const newQty = existing.quantity + qty;
-      if (newQty > product.stock) {
+      if (newQty > stock) {
         return res.status(400).json({
           success: false,
-          message: `Only ${product.stock} units available. You already have ${existing.quantity} in your cart.`
+          message: `Only ${stock} units available. You already have ${existing.quantity} in your cart.`
         });
       }
 
@@ -80,10 +81,10 @@ router.post('/', authenticate, async (req, res) => {
     }
 
     // Validate quantity against stock
-    if (qty > product.stock) {
+    if (qty > stock) {
       return res.status(400).json({
         success: false,
-        message: `Only ${product.stock} units available.`
+        message: `Only ${stock} units available.`
       });
     }
 
@@ -120,10 +121,11 @@ router.put('/:id', authenticate, async (req, res) => {
     const product = await knex('products').where({ id: cartItem.product_id }).first();
     if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
 
-    if (qty > product.stock) {
+    const stock = Number(product.stock);
+    if (qty > stock) {
       return res.status(400).json({
         success: false,
-        message: `Only ${product.stock} units available.`
+        message: `Only ${stock} units available.`
       });
     }
 

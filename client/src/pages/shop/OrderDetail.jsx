@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 const STATUS_STEPS = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
 
@@ -129,8 +130,8 @@ export default function OrderDetail() {
                   <p className="font-medium text-[#1A1A1A] text-sm">{item.product_name}</p>
                   <p className="text-xs text-[#9A9A9A] mt-1">Size: {item.size} · Qty: {item.quantity}</p>
                   <p className="text-sm font-semibold text-[#1A1A1A] mt-2">
-                    ${(item.price * item.quantity).toFixed(2)}
-                    <span className="text-xs font-normal text-[#9A9A9A] ml-1">(${parseFloat(item.price).toFixed(2)} each)</span>
+                    {formatPrice(item.price * item.quantity)}
+                    <span className="text-xs font-normal text-[#9A9A9A] ml-1">({formatPrice(item.price)} each)</span>
                   </p>
                 </div>
               </div>
@@ -144,7 +145,7 @@ export default function OrderDetail() {
             </div>
             <div className="flex justify-between font-semibold text-[#1A1A1A]">
               <span>Total</span>
-              <span>${parseFloat(order.total).toFixed(2)}</span>
+              <span>{formatPrice(order.total)}</span>
             </div>
           </div>
         </div>

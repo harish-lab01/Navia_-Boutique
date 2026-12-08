@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
+import { formatPrice } from '../../utils/format';
 
 const STATUS_COLORS = {
   Pending: 'bg-yellow-50 text-yellow-700 border-yellow-200',
@@ -21,6 +22,7 @@ export default function AdminOrders() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({});
   const [updating, setUpdating] = useState(null);
+  const location = useLocation();
 
   const fetchOrders = () => {
     setLoading(true);
@@ -108,7 +110,7 @@ export default function AdminOrders() {
                       <p className="text-xs text-[#9A9A9A]">{order.customer_email || ''}</p>
                     </td>
                     <td className="px-5 py-4 text-sm text-[#3D3D3D]">{order.items?.length || 0}</td>
-                    <td className="px-5 py-4 text-sm font-semibold text-[#1A1A1A]">${parseFloat(order.total).toFixed(2)}</td>
+                    <td className="px-5 py-4 text-sm font-semibold text-[#1A1A1A]">{formatPrice(order.total)}</td>
                     <td className="px-5 py-4 text-xs text-[#9A9A9A]">
                       {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </td>

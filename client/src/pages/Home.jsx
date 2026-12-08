@@ -3,11 +3,39 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import api from '../api/axios';
 import ProductCard from '../components/ProductCard';
+import heroImage from '../assets/images/hero-1.jpg';
 
 const categories = [
-  { name: 'Women', emoji: '👗', desc: 'Dresses, blazers & more' },
-  { name: 'Men', emoji: '👔', desc: 'Shirts, trousers & knitwear' },
-  { name: 'Accessories', emoji: '👜', desc: 'Bags, scarves & jewellery' },
+  {
+    name: 'Women',
+    desc: 'Dresses, blazers & more',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 mx-auto text-[#C9A96E]">
+        <path d="M12 2a3 3 0 0 1 3 3v1l3 4v12H6V10l3-4V5a3 3 0 0 1 3-3z"/>
+        <path d="M9 6c0 1.5-3 2-3 2m9-2c0 1.5 3 2 3 2"/>
+      </svg>
+    ),
+  },
+  {
+    name: 'Men',
+    desc: 'Shirts, trousers & knitwear',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 mx-auto text-[#C9A96E]">
+        <path d="M20 7l-4-4-2 2a2 2 0 0 1-4 0L8 3 4 7l3 2v12h10V9l3-2z"/>
+      </svg>
+    ),
+  },
+  {
+    name: 'Accessories',
+    desc: 'Bags, scarves & jewellery',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 mx-auto text-[#C9A96E]">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+    ),
+  },
 ];
 
 export default function Home() {
@@ -23,19 +51,20 @@ export default function Home() {
   return (
     <div className="page-enter">
       {/* Hero */}
-      <section className="pt-16 bg-[#F5F0EB] min-h-[88vh] flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-20">
-          <div className="max-w-2xl">
+      <section className="pt-16 min-h-[88vh] flex overflow-hidden bg-[#F5F0EB]">
+        {/* Left — text content */}
+        <div className="flex-1 flex items-center px-8 sm:px-12 lg:px-20 py-20">
+          <div className="max-w-xl">
             <p className="text-xs tracking-[0.3em] uppercase text-[#C9A96E] mb-6 font-medium">New Collection 2026</p>
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold text-[#1A1A1A] leading-tight mb-6">
               Effortless<br />
               <em className="font-normal">Style,</em><br />
               Curated for You
             </h1>
-            <p className="text-[#9A9A9A] text-lg leading-relaxed mb-10 max-w-lg">
+            <p className="text-[#3D3D3D] text-lg leading-relaxed mb-10 max-w-md">
               Thoughtfully selected pieces for the modern wardrobe. Quality fabrics, timeless silhouettes, effortless elegance.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-6">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-3 bg-[#1A1A1A] text-white text-sm font-medium tracking-widest uppercase px-8 py-4 hover:bg-[#C9A96E] transition-colors"
@@ -43,13 +72,24 @@ export default function Home() {
                 Shop Now <ArrowRight size={16} />
               </Link>
               <Link
-                to="/shop?category=New Arrivals"
+                to="/shop"
                 className="text-sm font-medium text-[#1A1A1A] border-b border-[#1A1A1A] pb-0.5 hover:text-[#C9A96E] hover:border-[#C9A96E] transition-colors"
               >
                 New Arrivals
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Right — full-bleed image panel */}
+        <div className="hidden lg:block w-[52%] relative">
+          <img
+            src={heroImage}
+            alt="New Collection"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          {/* Subtle left-edge feather so the image blends into the cream background */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#F5F0EB] via-transparent to-transparent w-24" />
         </div>
       </section>
 
@@ -66,7 +106,7 @@ export default function Home() {
               to={`/shop?category=${cat.name}`}
               className="group relative bg-[#F5F0EB] p-10 hover:bg-[#EDE5DA] transition-colors text-center"
             >
-              <div className="text-4xl mb-4">{cat.emoji}</div>
+              <div className="flex justify-center mb-5">{cat.icon}</div>
               <h3 className="font-serif text-xl text-[#1A1A1A] mb-1">{cat.name}</h3>
               <p className="text-sm text-[#9A9A9A]">{cat.desc}</p>
               <div className="mt-5 inline-flex items-center gap-1 text-xs font-medium tracking-wide uppercase text-[#C9A96E] group-hover:gap-2 transition-all">

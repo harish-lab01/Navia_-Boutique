@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, DollarSign, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { formatPrice } from '../utils/format';
 
 const STATUS_COLORS = {
   Pending: 'text-yellow-600',
@@ -20,6 +21,7 @@ export default function Dashboard() {
   useEffect(() => {
     api.get('/dashboard/customer')
       .then(({ data }) => setData(data))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -36,7 +38,7 @@ export default function Dashboard() {
     },
     {
       label: 'Total Spent',
-      value: `$${(stats.total_spent || 0).toFixed(2)}`,
+      value: formatPrice(stats.total_spent || 0),
       icon: DollarSign,
       color: 'bg-[#F5F0EB]',
       iconColor: 'text-[#C9A96E]',
@@ -148,7 +150,7 @@ export default function Dashboard() {
                   </div>
 
                   <div className="text-right flex-shrink-0">
-                    <p className="font-semibold text-sm text-[#1A1A1A]">${parseFloat(order.total).toFixed(2)}</p>
+                    <p className="font-semibold text-sm text-[#1A1A1A]">{formatPrice(order.total)}</p>
                     <p className={`text-xs font-medium mt-0.5 ${STATUS_COLORS[order.status]}`}>{order.status}</p>
                   </div>
 

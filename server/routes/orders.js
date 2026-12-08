@@ -32,14 +32,15 @@ router.post('/', authenticate, async (req, res) => {
     // Validate stock for each item and check product availability
     const stockErrors = [];
     for (const item of cartItems) {
+      const stock = Number(item.stock);
       if (!item.is_active) {
         stockErrors.push(`"${item.name}" is no longer available.`);
         continue;
       }
-      if (item.stock === 0) {
+      if (stock === 0) {
         stockErrors.push(`"${item.name}" is out of stock.`);
-      } else if (item.quantity > item.stock) {
-        stockErrors.push(`"${item.name}" only has ${item.stock} units left (you have ${item.quantity} in cart).`);
+      } else if (item.quantity > stock) {
+        stockErrors.push(`"${item.name}" only has ${stock} units left (you have ${item.quantity} in cart).`);
       }
     }
 
@@ -82,10 +83,21 @@ router.post('/', authenticate, async (req, res) => {
         updated_at: new Date().toISOString()
       });
 
-      // Decrement stock
-      await trx('products')
+      // Atomic decrement: only succeeds if enough stock remains.
+      // This closes the race window between validation and write
+      // (e.g. two users buying the last unit concurrently).
+      const updated = await trx('products')
         .where({ id: item.product_id })
+        .where('stock', '>=', item.quantity)
         .decrement('stock', item.quantity);
+
+      if (updated === 0) {
+        await trx.rollback();
+        return res.status(400).json({
+          success: false,
+          message: `"${item.name}" just went out of stock. Please review your cart.`
+        });
+      }
     }
 
     // Clear cart
@@ -112,13 +124,38 @@ router.get('/', authenticate, async (req, res) => {
     const { page = 1, limit = 10, status } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(limit);
 
-    let query = knex('orders');
+    // Admin: join users to get customer name + email
+    if (req.user.role === 'admin') {
+      let query = knex('orders')
+        .join('users', 'orders.user_id', 'users.id')
+        .select('orders.*', 'users.name as customer_name', 'users.email as customer_email');
 
-    // Customers see only their own orders (BR-05)
-    if (req.user.role !== 'admin') {
-      query = query.where({ user_id: req.user.id });
+      if (status) query = query.where('orders.status', status);
+
+      const [{ count: total }, orders] = await Promise.all([
+        query.clone().count('orders.id as count').first(),
+        query.clone().orderBy('orders.created_at', 'desc').limit(parseInt(limit)).offset(offset)
+      ]);
+
+      const ordersWithItems = await Promise.all(orders.map(async (order) => {
+        const items = await knex('order_items').where({ order_id: order.id });
+        return { ...order, items };
+      }));
+
+      return res.json({
+        success: true,
+        orders: ordersWithItems,
+        pagination: {
+          total: parseInt(total),
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(parseInt(total) / parseInt(limit))
+        }
+      });
     }
 
+    // Customer: own orders only (BR-05)
+    let query = knex('orders').where({ user_id: req.user.id });
     if (status) query = query.where({ status });
 
     const [{ count: total }, orders] = await Promise.all([
@@ -126,7 +163,6 @@ router.get('/', authenticate, async (req, res) => {
       query.clone().orderBy('created_at', 'desc').limit(parseInt(limit)).offset(offset)
     ]);
 
-    // Attach items to each order
     const ordersWithItems = await Promise.all(orders.map(async (order) => {
       const items = await knex('order_items').where({ order_id: order.id });
       return { ...order, items };
@@ -139,7 +175,7 @@ router.get('/', authenticate, async (req, res) => {
         total: parseInt(total),
         page: parseInt(page),
         limit: parseInt(limit),
-        pages: Math.ceil(total / limit)
+        pages: Math.ceil(parseInt(total) / parseInt(limit))
       }
     });
   } catch (err) {
@@ -153,7 +189,7 @@ router.get('/:id', authenticate, async (req, res) => {
   try {
     let query = knex('orders').where({ id: req.params.id });
 
-    // Customers can only see their own orders
+    // Customers can only see their own orders (BR-05)
     if (req.user.role !== 'admin') {
       query = query.where({ user_id: req.user.id });
     }
@@ -169,40 +205,48 @@ router.get('/:id', authenticate, async (req, res) => {
   }
 });
 
-// PUT /api/orders/:id/cancel - Cancel order
+// PUT /api/orders/:id/cancel - Cancel order (customer or admin)
 router.put('/:id/cancel', authenticate, async (req, res) => {
+  const trx = await knex.transaction();
   try {
-    let query = knex('orders').where({ id: req.params.id });
+    let query = trx('orders').where({ id: req.params.id });
     if (req.user.role !== 'admin') {
       query = query.where({ user_id: req.user.id });
     }
 
     const order = await query.first();
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    if (!order) {
+      await trx.rollback();
+      return res.status(404).json({ success: false, message: 'Order not found.' });
+    }
 
-    // Delivered orders cannot be cancelled
+    // Delivered orders cannot be cancelled (BR rule)
     if (order.status === 'Delivered') {
+      await trx.rollback();
       return res.status(400).json({ success: false, message: 'Delivered orders cannot be cancelled.' });
     }
 
-    // Customers can only cancel Pending or Confirmed orders
+    // Customers can only cancel Pending or Confirmed orders (BR-08)
     if (req.user.role !== 'admin' && !['Pending', 'Confirmed'].includes(order.status)) {
+      await trx.rollback();
       return res.status(400).json({ success: false, message: 'Only Pending or Confirmed orders can be cancelled.' });
     }
 
-    // Restore stock
-    const items = await knex('order_items').where({ order_id: order.id });
+    // Restore stock for each item inside the transaction
+    const items = await trx('order_items').where({ order_id: order.id });
     for (const item of items) {
-      await knex('products').where({ id: item.product_id }).increment('stock', item.quantity);
+      await trx('products').where({ id: item.product_id }).increment('stock', item.quantity);
     }
 
-    await knex('orders').where({ id: req.params.id }).update({
+    await trx('orders').where({ id: req.params.id }).update({
       status: 'Cancelled',
       updated_at: new Date().toISOString()
     });
 
+    await trx.commit();
     res.json({ success: true, message: 'Order cancelled successfully.' });
   } catch (err) {
+    await trx.rollback();
     console.error('Cancel order error:', err);
     res.status(500).json({ success: false, message: 'Server error.' });
   }
@@ -210,28 +254,46 @@ router.put('/:id/cancel', authenticate, async (req, res) => {
 
 // PUT /api/orders/:id/status - Admin: update order status
 router.put('/:id/status', authenticate, requireAdmin, async (req, res) => {
+  const trx = await knex.transaction();
   try {
     const { status } = req.body;
     const validStatuses = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
 
     if (!validStatuses.includes(status)) {
+      await trx.rollback();
       return res.status(400).json({ success: false, message: 'Invalid status.' });
     }
 
-    const order = await knex('orders').where({ id: req.params.id }).first();
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    const order = await trx('orders').where({ id: req.params.id }).first();
+    if (!order) {
+      await trx.rollback();
+      return res.status(404).json({ success: false, message: 'Order not found.' });
+    }
 
+    // Delivered orders cannot be changed (BR-09)
     if (order.status === 'Delivered') {
+      await trx.rollback();
       return res.status(400).json({ success: false, message: 'Delivered orders cannot be changed.' });
     }
 
-    await knex('orders').where({ id: req.params.id }).update({
+    // If transitioning to Cancelled, restore stock
+    if (status === 'Cancelled' && order.status !== 'Cancelled') {
+      const items = await trx('order_items').where({ order_id: order.id });
+      for (const item of items) {
+        await trx('products').where({ id: item.product_id }).increment('stock', item.quantity);
+      }
+    }
+
+    await trx('orders').where({ id: req.params.id }).update({
       status,
       updated_at: new Date().toISOString()
     });
 
+    await trx.commit();
     res.json({ success: true, message: `Order status updated to ${status}.` });
   } catch (err) {
+    await trx.rollback();
+    console.error('Update order status error:', err);
     res.status(500).json({ success: false, message: 'Server error.' });
   }
 });

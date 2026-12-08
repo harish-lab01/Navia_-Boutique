@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import api from '../../api/axios';
 
@@ -8,6 +8,7 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({});
   const [page, setPage] = useState(1);
+  const location = useLocation();
 
   useEffect(() => {
     setLoading(true);

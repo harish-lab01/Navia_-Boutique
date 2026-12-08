@@ -190,7 +190,7 @@ export default function Profile() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-gold px-8 py-3.5 text-sm font-medium tracking-widests uppercase disabled:opacity-60"
+              className="btn-gold px-8 py-3.5 text-sm font-medium tracking-widest uppercase disabled:opacity-60"
             >
               {loading ? 'Updating...' : 'Update Password'}
             </button>
