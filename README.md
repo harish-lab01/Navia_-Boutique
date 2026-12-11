@@ -80,19 +80,16 @@ cd navia-boutique\server
 npm install
 copy .env.example .env
 # Edit .env and fill in GMAIL_USER and GMAIL_PASS for password reset emails
-node database\seed.js
 npm run dev
 ```
 
 The API starts at `http://localhost:5000`.
 
-Expected seed output:
-
-```
-Database initialized successfully
-Seeded 2 users (1 admin, 1 customer)
-Seeded 24 products
-```
+> **Note:** The repository includes a pre-seeded `navia.db` with all 24 products and both demo accounts. You do **not** need to run `node database/seed.js` on a fresh clone.
+> Run it only if you want to reset the database to a clean state (wipes all orders, users, and products):
+> ```powershell
+> node database\seed.js
+> ```
 
 ### Terminal 2 -- Frontend
 
