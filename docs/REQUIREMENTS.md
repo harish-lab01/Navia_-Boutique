@@ -49,7 +49,7 @@ NAVIA Boutique is a full-stack e-commerce web application for an online clothing
 | Login | Existing users authenticate and receive a JWT (signed login token). | ✅ |
 | Profile | View and update personal details: name, mobile, address, city, pincode. | ✅ |
 | Change password | Update password while logged in by supplying the current password. | ✅ |
-| Password reset | Request a reset link by email. Enter a new password using the token from the link. Token expires in 1 hour and is single-use. | ✅ |
+| Password reset | Request a reset link by email. Enter a new password using the token from the link. Token expires in 1 hour and is single-use. Reset link is sent via Nodemailer (Gmail). | ✅ |
 
 **Validations:**
 

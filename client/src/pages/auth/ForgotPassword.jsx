@@ -8,7 +8,6 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [resetToken, setResetToken] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -16,10 +15,9 @@ export default function ForgotPassword() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return toast.error('Invalid email format.');
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/forgot-password', { email });
+      await api.post('/auth/forgot-password', { email });
       setSent(true);
-      if (data.resetToken) setResetToken(data.resetToken); // Demo only
-      toast.success('Reset instructions sent!');
+      toast.success('Reset link sent to your email!');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Something went wrong.');
     } finally {
@@ -46,16 +44,9 @@ export default function ForgotPassword() {
               </div>
               <h3 className="font-serif text-lg text-[#1A1A1A] mb-2">Check Your Email</h3>
               <p className="text-sm text-[#9A9A9A] mb-6">
-                If <strong>{email}</strong> is registered, a reset link has been sent.
+                If <strong>{email}</strong> is registered, a reset link has been sent to that inbox.
+                The link expires in <strong>1 hour</strong>.
               </p>
-              {resetToken && (
-                <div className="bg-[#F5F0EB] border border-[#E8E2DA] p-3 rounded text-left mb-6">
-                  <p className="text-xs text-[#9A9A9A] mb-1">Demo reset token:</p>
-                  <Link to={`/reset-password?token=${resetToken}`} className="text-xs text-[#C9A96E] break-all hover:underline">
-                    Click here to reset password
-                  </Link>
-                </div>
-              )}
               <Link to="/login" className="text-sm font-medium text-[#C9A96E] hover:underline">
                 Back to Sign In
               </Link>

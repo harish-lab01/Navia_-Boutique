@@ -78,6 +78,8 @@ Open two PowerShell terminals. Run the commands below exactly as shown.
 ```powershell
 cd navia-boutique\server
 npm install
+copy .env.example .env
+# Edit .env and fill in GMAIL_USER and GMAIL_PASS for password reset emails
 node database\seed.js
 npm run dev
 ```
@@ -138,6 +140,9 @@ All variables live in `server/.env`. The file is already present in the reposito
 | `JWT_EXPIRES_IN` | `7d` | How long a login token stays valid (7 days) |
 | `NODE_ENV` | `development` | Runtime environment |
 | `LOW_STOCK_THRESHOLD` | `5` | Products at or below this stock level appear in the admin low-stock alert |
+| `GMAIL_USER` | — | Gmail address used to send password reset emails |
+| `GMAIL_PASS` | — | Gmail App Password (16 characters) for the sender account |
+| `CLIENT_URL` | `http://localhost:5173` | Frontend URL used to build the password reset link in emails |
 
 ---
 
@@ -247,7 +252,7 @@ navia-boutique/
 ## Known limitations
 
 - No real payment processing. Orders are placed directly on form submission.
-- No real email sending. The password-reset token is returned in the API response (demo only).
+- Password reset emails are sent via Nodemailer (Gmail). The reset token is not returned in the API response.
 - SQLite is not suitable for concurrent production traffic. Use PostgreSQL for a real deployment.
 - JWT tokens stored in `localStorage` are readable by JavaScript. Use `httpOnly` cookies in production.
 - No rate limiting on auth endpoints.

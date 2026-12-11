@@ -10,11 +10,12 @@ client/dist-ssr/
 # Environment variables
 .env.local
 .env.*.local
-# server/.env is intentionally committed — it contains only demo values
-# and the README instructs evaluators that the file is already present.
+# server/.env contains real Gmail credentials — excluded from git
+# Copy server/.env.example to server/.env and fill in your values
+server/.env
 
 # Database
-*.db
+# *.db  <-- removed so navia.db is tracked
 *.db-journal
 
 # Uploaded files

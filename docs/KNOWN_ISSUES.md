@@ -25,7 +25,7 @@ These are intentional simplifications, not bugs.
 | Item | What a user would notice | How to fix it in a real product |
 |---|---|---|
 | No real payment gateway | The checkout form has no payment fields. Orders are placed on submit with no charge. | Integrate Stripe or Razorpay. Add a payment step before order confirmation. |
-| No real email sending | After requesting a password reset, the token appears on screen instead of arriving in an inbox. | Integrate SendGrid or Nodemailer. Remove the token from the API response. |
+| ~~No real email sending~~ | **Fixed.** Password reset emails are now sent via Nodemailer (Gmail). The reset token is no longer returned in the API response. | — |
 | No SMS or OTP verification | The mobile number field on the profile page accepts any value. | Integrate Twilio or MSG91. Verify the number with an OTP before saving. |
 | Product images are placeholders | Most products show a grey placeholder image. The fallback works correctly. | Add real product photography. Store images in AWS S3 or Cloudinary. |
 | Single currency (₹ INR) | All prices are in Indian Rupees only. | Add a currency selector. Store prices in a base currency and convert at display time. |
@@ -72,8 +72,8 @@ These are intentional simplifications, not bugs.
 
 | Item | Detail |
 |---|---|
-| Reset token stored as SHA-256 hash | The raw token is never stored. Only its SHA-256 hash is written to `users.reset_token`. The raw token is returned in the API response (demo only) but the database exposure is minimal. The token is single-use — both fields are cleared after the first successful reset. |
-| Reset token returned in API response | Because no mail service is available in the demo, the forgot-password endpoint returns the raw token in its JSON response. This means anyone who knows a registered email can reset that account's password in the demo. This must be removed before any production deployment. |
+| Reset token stored as SHA-256 hash | The raw token is never stored. Only its SHA-256 hash is written to `users.reset_token`. The token is single-use — both fields are cleared after the first successful reset. The raw token is sent via email only — it is never returned in the API response. |
+| ~~Reset token returned in API response~~ | **Fixed.** The forgot-password endpoint no longer returns the token in its JSON response. The reset link is sent to the user's registered email via Nodemailer (Gmail). |
 | JWT survives password reset | Changing a user's password does not invalidate previously issued JWTs. Active sessions on other devices remain valid until the token expires (7 days, set by `JWT_EXPIRES_IN=7d` in `server/.env`). Fix: add `token_version` column, check on each request. |
 | No rate limiting on reset endpoints | `/forgot-password` and `/reset-password` can be called in rapid succession. Fix: add `express-rate-limit` with a limit of 5 requests per hour per IP. |
 | SQL injection protection | All database queries use knex's parameterised query builder. No string interpolation is used in queries. |

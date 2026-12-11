@@ -56,7 +56,7 @@
 
 **Gap:** "Password reset" is listed as a feature but the mechanism (email link, security questions, OTP) is not defined.
 
-**Decision:** Email-based reset link with a **1-hour expiry token**.
+**Decision:** Email-based reset link with a **1-hour expiry token**. Reset link is delivered via Nodemailer (Gmail SMTP). The raw token is never returned in the API response — it is only sent to the user's registered email.
 
 **Why:** Industry standard for web applications. The token is single-use — cleared after the first successful reset. In production, this would send an actual email and the token would only be stored as a hash. In this demo the raw token is returned in the API response so the automated tests and manual testers can use it without an email server.
 

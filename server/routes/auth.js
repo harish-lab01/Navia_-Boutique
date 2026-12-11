@@ -3,8 +3,18 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
+const nodemailer = require('nodemailer');
 const { knex } = require('../database/db');
 const { authenticate } = require('../middleware/auth');
+
+// Nodemailer transporter — Gmail + App Password
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_PASS,
+  },
+});
 
 const router = express.Router();
 
@@ -167,7 +177,7 @@ router.post('/forgot-password', async (req, res) => {
 
     const user = await knex('users').where({ email: email.trim().toLowerCase() }).first();
 
-    // Always return success (don't reveal if email exists)
+    // Always return success — don't reveal whether the email exists
     if (!user) {
       return res.json({ success: true, message: 'If this email is registered, a reset link has been sent.' });
     }
@@ -183,12 +193,39 @@ router.post('/forgot-password', async (req, res) => {
       updated_at: new Date().toISOString()
     });
 
-    // In production: send email with reset link
-    // For demo: return token in response
+    // Build reset link
+    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const resetLink = `${clientUrl}/reset-password?token=${resetToken}`;
+
+    // Send email via Nodemailer
+    await transporter.sendMail({
+      from: `"NAVIA Boutique" <${process.env.GMAIL_USER}>`,
+      to: user.email,
+      subject: 'Reset your NAVIA password',
+      html: `
+        <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #FAFAF9; border: 1px solid #E8E2DA;">
+          <h2 style="font-size: 22px; color: #1A1A1A; margin-bottom: 8px;">Password Reset</h2>
+          <p style="color: #5A5A5A; font-size: 15px; margin-bottom: 24px;">
+            Hi ${user.name}, we received a request to reset your NAVIA Boutique password.
+            Click the button below to set a new password. This link expires in <strong>1 hour</strong>.
+          </p>
+          <a href="${resetLink}"
+             style="display: inline-block; background: #C9A96E; color: #fff; padding: 12px 28px;
+                    text-decoration: none; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;">
+            Reset Password
+          </a>
+          <p style="color: #9A9A9A; font-size: 12px; margin-top: 24px;">
+            If you didn't request this, you can ignore this email. Your password won't change.
+          </p>
+          <hr style="border: none; border-top: 1px solid #E8E2DA; margin: 24px 0;" />
+          <p style="color: #C9C3BB; font-size: 11px;">NAVIA Boutique &mdash; Curated fashion for the discerning wardrobe.</p>
+        </div>
+      `,
+    });
+
     res.json({
       success: true,
       message: 'Password reset link sent to your email.',
-      resetToken // Only for demo/testing — remove in production
     });
   } catch (err) {
     console.error('Forgot password error:', err);
