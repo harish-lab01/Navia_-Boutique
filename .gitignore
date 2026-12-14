@@ -10,9 +10,6 @@ client/dist-ssr/
 # Environment variables
 .env.local
 .env.*.local
-# server/.env contains real Gmail credentials — excluded from git
-# Copy server/.env.example to server/.env and fill in your values
-server/.env
 
 # Database
 # *.db  <-- removed so navia.db is tracked
